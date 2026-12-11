@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Specialty Compass – quiz builder</title>
+<style>
+:root{--bg:#eef1ec;--ink:#13221e;--mut:#5b6a64;--rule:#c9d2cb;--card:#f8faf7;--ac:#0b6b5e;--ac2:#c2185b;--on:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1916;--ink:#e6efe9;--mut:#95a69d;--rule:#2b3b35;--card:#16241f;--ac:#4fd1b5;--ac2:#ff7aa8;--on:#06100d;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+.serif,h1,h2,h3{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+.shell{display:grid;grid-template-columns:minmax(230px,330px) 1fr;max-width:1180px;margin:0 auto;min-height:100vh}
+aside{padding:48px 32px 32px 24px;border-right:1px solid var(--rule);position:sticky;top:0;align-self:start;height:100vh}
+main{padding:48px 24px 96px 40px;max-width:820px}
+h1{font-size:clamp(34px,4.4vw,54px);line-height:1.02;margin:0 0 14px;letter-spacing:-.02em;font-weight:700}
+h2{font-size:clamp(26px,3vw,36px);line-height:1.15;margin:0 0 18px;font-weight:600}
+h3{font-size:19px;margin:0 0 8px}
+p{margin:0 0 12px}.mut{color:var(--mut)}.sm{font-size:14px}
+nav.tabs{display:flex;gap:6px;margin-top:28px;flex-wrap:wrap}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--ink);background:transparent;padding:9px 16px;border-radius:2px}
+button:hover{background:var(--ink);color:var(--bg)}
+button.pri{background:var(--ac);border-color:var(--ac);color:var(--on)}button.pri:hover{filter:brightness(1.1);background:var(--ac)}
+button.lnk{border:0;padding:2px 4px;text-decoration:underline;color:var(--mut)}button.lnk:hover{background:none;color:var(--ink)}
+button[disabled]{opacity:.35;pointer-events:none}
+button.on{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--ac2);outline-offset:2px}
+input[type=text],textarea,select,input[type=number]{width:100%;background:var(--card);border:1px solid var(--rule);padding:8px 10px;border-radius:2px}
+textarea{resize:vertical;min-height:70px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.q{border-top:2px solid var(--ink);padding:18px 0 26px}
+.opt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--rule);background:var(--card);padding:14px 16px;margin-bottom:8px;width:100%;text-align:left;border-radius:2px}
+.opt:hover{border-color:var(--ink);background:var(--card);color:var(--ink)}
+.opt.sel{border-color:var(--ac);box-shadow:inset 4px 0 0 var(--ac)}
+.opt .dot{width:16px;height:16px;border:2px solid var(--ink);border-radius:50%;flex:none;margin-top:4px}
+.opt.sel .dot{background:var(--ac);border-color:var(--ac)}
+.rk{display:flex;gap:12px;align-items:center;border:1px solid var(--rule);background:var(--card);padding:10px 12px;margin-bottom:8px;cursor:grab;user-select:none}
+.rk.drag{opacity:.4}.rk.over{border-color:var(--ac2);border-top-width:4px}
+.rk b{font-family:Georgia,serif;font-size:24px;width:28px;color:var(--ac2)}
+.rk .grow{flex:1}
+.rk .mv{padding:3px 9px}
+input[type=range]{width:100%;accent-color:var(--ac);height:32px}
+.big{font:700 72px/1 "Iowan Old Style",Georgia,serif;color:var(--ac)}
+.bar{height:10px;background:var(--rule);margin:4px 0 14px}.bar i{display:block;height:100%;background:var(--ac)}
+.bar.top i{background:var(--ac2)}
+.prog{height:3px;background:var(--rule);margin:18px 0}.prog i{display:block;height:100%;background:var(--ac2);transition:width .3s}
+.wg{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;margin-top:8px}
+.wg label{font-size:12px;color:var(--mut)}.wg input{padding:4px 6px}
+.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--ink);padding:3px 4px 3px 10px;margin:0 6px 6px 0;font-size:14px}
+.chip button{padding:0 6px;border:0}
+.card{border:1px solid var(--rule);background:var(--card);padding:16px;margin-bottom:14px}
+.note{border-left:4px solid var(--ac2);padding:8px 14px;background:var(--card);font-size:14px;margin:14px 0}
+img.qimg{display:block;max-width:100%;max-height:340px;object-fit:contain;margin:0 0 20px;border:1px solid var(--rule);background:var(--card)}
+img.cover{max-height:460px;width:100%;object-fit:cover}
+img.thumb{max-height:130px;max-width:100%;border:1px solid var(--rule);display:block;margin:8px 0}
+.btn{position:relative;display:inline-block;border:1px solid var(--ink);padding:9px 16px;border-radius:2px;cursor:pointer}
+.btn:hover{background:var(--ink);color:var(--bg)}.btn:focus-within{outline:3px solid var(--ac2);outline-offset:2px}
+.btn input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.imgbox{margin:10px 0}
+@media(max-width:760px){.shell{display:block}aside{position:static;height:auto;border:0;border-bottom:1px solid var(--rule);padding:28px 20px 8px}main{padding:24px 20px 80px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body><div class="shell"><aside id="side"></aside><main id="main"></main></div>
+<script id="app">
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeImg=s=>/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(s||'')?s:'';
+function fit(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.72))};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
+function imgctl(t,img,alt){const im=safeImg(img);return`<div class="imgbox">${im?`<img class="thumb" src="${im}" alt="">`:''}<div class="row"><label class="btn">${im?'Replace image':'Add image'}<input type="file" accept="image/*" data-f="file" data-t="${t}" aria-label="${im?'Replace':'Add'} image from your computer"></label>${im?`<button class="lnk" data-a="rmimg" data-t="${t}">Remove image</button>`:''}</div>${im?`<p style="margin-top:8px"><input type="text" data-f="alt" data-q="${t}" value="${esc(alt)}" placeholder="Describe the image for screen readers"></p>`:''}${S.imgErr&&S.imgErr.t===t?`<p class="sm" style="color:var(--ac2)">${esc(S.imgErr.m)}</p>`:''}</div>`}
+const uid=()=>Math.random().toString(36).slice(2,8);
+const ui0=()=>({head:'Έτοιμοι;',note:'Απαντήστε στις ερωτήσεις. Μπορείτε να γυρίσετε πίσω για να αλλάξετε μια απάντηση.',start:'Έναρξη'});
+function norm(q){if(!q||!Array.isArray(q.specs)||!Array.isArray(q.qs))throw Error('shape');
+ q.title=String(q.title??'');q.intro=String(q.intro??'');q.cover=safeImg(q.cover);q.coverAlt=String(q.coverAlt??'');
+ q.ui={...ui0(),...(q.ui&&typeof q.ui==='object'?q.ui:{})};
+ q.qs.forEach(x=>{x.opts=Array.isArray(x.opts)?x.opts:[];x.opts.forEach(o=>{o.w=o.w&&typeof o.w==='object'?o.w:{}});x.w=x.w&&typeof x.w==='object'?x.w:{};if(!Array.isArray(x.pts))x.pts=[{w:{}},{w:Object.fromEntries(Object.entries(x.w).map(([k,v])=>[k,(+v||0)/2]))},{w:{...x.w}}];x.pts=[0,1,2].map(k=>({w:x.pts[k]&&x.pts[k].w&&typeof x.pts[k].w==='object'?x.pts[k].w:{}}));x.img=safeImg(x.img);x.alt=String(x.alt??'');x.text=String(x.text??'');x.lo=String(x.lo??'');x.mid=String(x.mid??'');x.hi=String(x.hi??'')});
+ return q}
+const KEY='specialty-compass-v1';
+const seed=()=>({title:'Which medical specialty fits you?',cover:'',coverAlt:'',ui:ui0(),intro:'Answer a few questions about how you like to work. Each answer adds weight to the specialties it suits.',
+ specs:[{id:'s1',name:'Surgery'},{id:'s2',name:'Internal Medicine'},{id:'s3',name:'Pediatrics'},{id:'s4',name:'Psychiatry'},{id:'s5',name:'Emergency Medicine'}],
+ qs:[
+ {id:'q1',type:'mc',text:'Your ideal day at work looks like…',opts:[
+  {id:'a',label:'A long, focused procedure with a clear outcome',w:{s1:5,s2:-1,s3:0,s4:-3,s5:1}},
+  {id:'b',label:'Untangling a complex case with many moving parts',w:{s1:0,s2:5,s3:1,s4:2,s5:0}},
+  {id:'c',label:'Long conversations that reveal what is really going on',w:{s1:-3,s2:1,s3:2,s4:5,s5:-3}},
+  {id:'d',label:'Unpredictable, fast, and different every hour',w:{s1:1,s2:-1,s3:0,s4:-2,s5:5}}]},
+ {id:'q2',type:'slider',text:'How comfortable are you making high-stakes decisions with incomplete information?',lo:'Prefer certainty',mid:'Depends',hi:'Thrive on it',pts:[{w:{s1:-2,s2:1,s3:1,s4:1,s5:-5}},{w:{s1:1,s2:1,s3:1,s4:0,s5:0}},{w:{s1:3,s2:1,s3:0,s4:-1,s5:5}}]},
+ {id:'q3',type:'rank',text:'Rank what matters most in your career (top = most).',opts:[
+  {id:'a',label:'Long-term relationships with patients',w:{s1:-2,s2:4,s3:4,s4:4,s5:-3}},
+  {id:'b',label:'Working with my hands',w:{s1:5,s2:-2,s3:0,s4:-3,s5:3}},
+  {id:'c',label:'Intellectual puzzles',w:{s1:0,s2:5,s3:2,s4:3,s5:1}},
+  {id:'d',label:'Predictable hours',w:{s1:-3,s2:2,s3:2,s4:3,s5:-4}}]},
+ {id:'q4',type:'slider',text:'How much do you enjoy working with children and families?',lo:'Not at all',mid:'Somewhat',hi:'Very much',pts:[{w:{s1:0,s2:1,s3:-5,s4:0,s5:0}},{w:{s1:0,s2:0,s3:1,s4:1,s5:1}},{w:{s1:-1,s2:-1,s3:6,s4:1,s5:0}}]},
+ {id:'q5',type:'mc',text:'When a patient is in distress, you are most drawn to…',opts:[
+  {id:'a',label:'Acting immediately to stabilise them',w:{s1:2,s2:0,s3:0,s4:-3,s5:5}},
+  {id:'b',label:'Understanding the cause before acting',w:{s1:-1,s2:5,s3:2,s4:2,s5:-2}},
+  {id:'c',label:'Sitting with them and their family',w:{s1:-3,s2:1,s3:4,s4:5,s5:-3}},
+  {id:'d',label:'Fixing the problem directly',w:{s1:5,s2:-1,s3:0,s4:-3,s5:2}}]}]});
+let S={quiz:seed(),ans:{},i:0,view:'build',shared:false,link:'',err:''};
+function save(){if(window.__RO)return;try{localStorage.setItem(KEY,JSON.stringify(S.quiz));S.nosave=false}catch(e){S.nosave=true}}
+function load(){try{const v=localStorage.getItem(KEY);if(v)S.quiz=norm(JSON.parse(v))}catch(e){}}
+/* ---------- share links: payload + SHA-256 digest ---------- */
+const u2b=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const b2u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function pipe(u,S){const w=S.writable.getWriter();w.write(u);w.close();return new Uint8Array(await new Response(S.readable).arrayBuffer())}
+
+function sha256js(m){const K=[],H=[];let c=0;const fr=x=>((x-Math.floor(x))*4294967296)|0;
+ for(let n=2;c<64;n++){let ok=1;for(let d=2;d*d<=n;d++)if(n%d===0){ok=0;break}if(ok){if(c<8)H[c]=fr(Math.sqrt(n));K[c++]=fr(Math.cbrt(n))}}
+ const l=m.length,len=(((l+8)>>6)+1)<<6,b=new Uint8Array(len);b.set(m);b[l]=128;const dv=new DataView(b.buffer);dv.setUint32(len-8,Math.floor(l/536870912));dv.setUint32(len-4,(l*8)%4294967296);
+ const w=new Int32Array(64),rr=(x,n)=>(x>>>n)|(x<<(32-n));let h=H.slice();
+ for(let o=0;o<len;o+=64){for(let i=0;i<16;i++)w[i]=dv.getInt32(o+i*4);
+  for(let i=16;i<64;i++){const a=w[i-15],q=w[i-2];w[i]=(w[i-16]+(rr(a,7)^rr(a,18)^(a>>>3))+w[i-7]+(rr(q,17)^rr(q,19)^(q>>>10)))|0}
+  let[a,b2,c2,d,e,f,g,hh]=h;
+  for(let i=0;i<64;i++){const t1=(hh+(rr(e,6)^rr(e,11)^rr(e,25))+((e&f)^(~e&g))+K[i]+w[i])|0,t2=((rr(a,2)^rr(a,13)^rr(a,22))+((a&b2)^(a&c2)^(b2&c2)))|0;hh=g;g=f;f=e;e=(d+t1)|0;d=c2;c2=b2;b2=a;a=(t1+t2)|0}
+  h=[h[0]+a,h[1]+b2,h[2]+c2,h[3]+d,h[4]+e,h[5]+f,h[6]+g,h[7]+hh].map(x=>x|0)}
+ return h.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')}
+async function sha(s){const u=new TextEncoder().encode(s);
+ if(window.crypto&&crypto.subtle){try{const h=await crypto.subtle.digest('SHA-256',u);return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){}}
+ return sha256js(u)}
+function exportPage(){const css=document.querySelector('style').textContent,js=document.getElementById('app').textContent,ro=JSON.stringify(S.quiz).replace(/</g,'\\u003c');
+ const h='<!DOCTYPE html>\n<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+esc(S.quiz.title)+'</title><style>'+css+'</style></head><body><div class="shell"><aside id="side"></aside><main id="main"></main></div><script>window.__RO='+ro+';<\/script><script>'+js+'<\/script></body></html>';
+ const u=URL.createObjectURL(new Blob([h],{type:'text/html'})),l=document.createElement('a');l.href=u;l.download='quiz-readonly.html';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+async function makeLink(){let u=new TextEncoder().encode(JSON.stringify(S.quiz)),z='';
+ if(typeof CompressionStream!=='undefined'){try{u=await pipe(u,new CompressionStream('gzip'));z='z'}catch(e){u=new TextEncoder().encode(JSON.stringify(S.quiz))}}
+ const p=u2b(u);return location.href.split('#')[0]+'#play'+z+'='+p+'.'+await sha(p)}
+async function readHash(){const m=location.hash.match(/^#play(z?)=([\w-]+)\.([0-9a-f]{64})$/);if(!m)return false;
+ try{if(await sha(m[2])!==m[3])throw 0;let u=b2u(m[2]);if(m[1])u=await pipe(u,new DecompressionStream('gzip'));S.quiz=norm(JSON.parse(new TextDecoder().decode(u)));S.shared=true;S.view='intro';return true}
+ catch(e){S.shared=true;S.view='bad';return true}}
+/* ---------- scoring ---------- */
+function scoring(){const raw={},max={};S.quiz.specs.forEach(s=>{raw[s.id]=0;max[s.id]=0});
+ S.quiz.qs.forEach(q=>{const a=S.ans[q.id];
+  S.quiz.specs.forEach(s=>{const id=s.id;let best=0,got=0;
+   if(q.type==='mc'){best=Math.max(0,...q.opts.map(o=>o.w[id]||0));if(a!=null)got=q.opts[a]?.w[id]||0}
+   else if(q.type==='slider'){const ws=q.pts.map(p=>p.w[id]||0);best=Math.max(0,...ws);if(a!=null)got=ws[a<3?0:a<8?1:2]}
+   else{const n=q.opts.length;best=Math.max(0,q.opts.map(o=>o.w[id]||0).sort((x,y)=>y-x).reduce((t,v,r)=>t+v*(n>1?(n-1-r)/(n-1):1),0));
+    if(a)a.forEach((oi,r)=>{got+=(q.opts[oi].w[id]||0)*(n>1?(n-1-r)/(n-1):1)})}
+   raw[id]+=got;max[id]+=best})});
+ return S.quiz.specs.map(s=>({name:s.name,raw:raw[s.id],pct:max[s.id]>0?Math.max(0,Math.min(100,raw[s.id]/max[s.id]*100)):0})).sort((a,b)=>b.pct-a.pct)}
+/* ---------- render ---------- */
+function side(){const q=S.quiz;let h=`<h1>${esc(q.title)}</h1><p class="mut sm">${esc(q.intro)}</p>`;
+ if(S.view==='take'){h+=`<div class="prog"><i style="width:${S.i/q.qs.length*100}%"></i></div><p class="sm mut">Question ${Math.min(S.i+1,q.qs.length)} of ${q.qs.length}</p>`}
+ if(!S.shared)h+=`<nav class="tabs"><button data-a="tab" data-v="build" class="${S.view==='build'?'on':''}">Build</button><button data-a="start" class="${S.view==='take'||S.view==='intro'?'on':''}">Preview</button></nav>`;
+ else h+=`<p class="note">Shared copy. It is read-only: answers stay on your device.</p>`;
+ $('#side').innerHTML=h}
+function bad(){return`<h2>This link can’t be opened</h2><p>Its SHA-256 check failed, so the quiz was changed or cut short after it was shared, or this browser can’t compute SHA-256 here. Ask for a fresh link.</p>`}
+function build(){const q=S.quiz;
+ let h=`<h2>Build your quiz</h2>${S.nosave?'<p class="note">Your browser couldn’t save this quiz (storage is full, often because of images). Remove or shrink images, or your work will be lost on reload.</p>':''}<div class="card"><h3>Details</h3><p><input type="text" data-f="title" value="${esc(q.title)}" aria-label="Title"></p><textarea data-f="intro" aria-label="Intro">${esc(q.intro)}</textarea></div>
+ <div class="card"><h3>Opening screen</h3><p class="sm mut">Everything here is shown to people before question 1. Write it in any language.</p>
+ <p><label class="sm">Heading<input type="text" data-f="ui" data-k="head" value="${esc(q.ui.head)}"></label></p>
+ <p><label class="sm">Text<textarea data-f="ui" data-k="note" style="min-height:110px">${esc(q.ui.note)}</textarea></label></p>
+ <p><label class="sm">Start button<input type="text" data-f="ui" data-k="start" value="${esc(q.ui.start)}" style="max-width:260px"></label></p>
+ <p class="sm mut" style="margin:12px 0 0">Image</p>${imgctl('cover',q.cover,q.coverAlt)}
+ <button class="lnk" data-a="introprev">Preview opening screen</button></div>
+ <div class="card"><h3>Specialties</h3>${q.specs.map((s,i)=>`<span class="chip">${esc(s.name)}<button data-a="rmspec" data-i="${i}" aria-label="Remove ${esc(s.name)}">×</button></span>`).join('')}
+ <div class="row" style="margin-top:6px"><input type="text" id="ns" placeholder="Add a specialty" style="max-width:260px"><button data-a="addspec">Add specialty</button></div></div>`;
+ q.qs.forEach((x,i)=>{h+=`<section class="q"><div class="row"><h3 class="serif" style="flex:1">Question ${i+1}</h3>
+  <select data-f="type" data-q="${i}" style="width:auto"><option value="mc"${x.type==='mc'?' selected':''}>Multiple choice</option><option value="slider"${x.type==='slider'?' selected':''}>Slider 0–10</option><option value="rank"${x.type==='rank'?' selected':''}>Priority ranking</option></select>
+  <button class="mv" data-a="qup" data-i="${i}" ${i?'':'disabled'} aria-label="Move up">↑</button><button class="mv" data-a="qdn" data-i="${i}" ${i<q.qs.length-1?'':'disabled'} aria-label="Move down">↓</button><button class="lnk" data-a="rmq" data-i="${i}">Delete</button></div>
+  <p style="margin-top:10px"><input type="text" data-f="qtext" data-q="${i}" value="${esc(x.text)}" aria-label="Question text"></p>${imgctl(String(i),x.img,x.alt)}`;
+  if(x.type==='slider'){h+=`<div class="row"><input type="text" data-f="lo" data-q="${i}" value="${esc(x.lo)}" placeholder="Label at 0" style="flex:1"><input type="text" data-f="mid" data-q="${i}" value="${esc(x.mid)}" placeholder="Label at 5" style="flex:1"><input type="text" data-f="hi" data-q="${i}" value="${esc(x.hi)}" placeholder="Label at 10" style="flex:1"></div>
+   <p class="sm mut" style="margin-top:8px">Grade each of the three positions for every specialty. Use positive, zero (neutral) or negative points.</p>${['lo','mid','hi'].map((k,j)=>`<div class="card"><h3>${[0,5,10][j]}${x[k]?' – '+esc(x[k]):''}</h3><div class="wg">${wgrid(x.pts[j].w,i,j)}</div></div>`).join('')}`}
+  else{x.opts.forEach((o,j)=>{h+=`<div class="card"><div class="row"><input type="text" data-f="olabel" data-q="${i}" data-o="${j}" value="${esc(o.label)}" style="flex:1" aria-label="Option text"><button class="lnk" data-a="rmopt" data-i="${i}" data-j="${j}">Remove</button></div><div class="wg">${wgrid(o.w,i,j)}</div></div>`});
+   h+=`<button data-a="addopt" data-i="${i}">Add option</button>${x.type==='rank'?'<p class="sm mut">Ranking: a specialty earns its full weight when the option is first, scaling down to 0 when last.</p>':''}`}
+  h+=`</section>`});
+ h+=`<div class="row"><button data-a="addq">Add question</button><button class="pri" data-a="start">Preview quiz</button></div>
+ <section class="q"><h3 class="serif">Share a read-only link</h3><p class="sm mut">Creates a link containing this quiz and its SHA-256 digest. Whoever opens it sees only the quiz taker view, with no editor.</p>
+ <button class="pri" data-a="share">Create link</button>${S.link?`<p style="margin-top:12px"><input type="text" readonly value="${esc(S.link)}" id="lk" onfocus="this.select()"></p><p class="sm">${S.copied?'Copied to clipboard. ':'Select the link and copy it. '}Link length: ${Math.round(S.link.length/1024)} KB.${S.link.length>8000?' Many chat and email apps cut off links this long. Use fewer or smaller images, or share the file itself.':''}</p>`:''}${S.err?`<p class="sm" style="color:var(--ac2)">${esc(S.err)}</p>`:''}
+ <p class="note">The digest detects damaged or altered links, and the shared page has no editing controls. Because everything runs in the browser, someone who deliberately rebuilds a link can still publish their own version, but it will never overwrite yours. Strict enforcement needs a server.</p></section>
+ <section class="q"><h3 class="serif">Read-only page for sharing</h3><p class="sm mut">A link made from a file on your computer only works on your computer. To share with others, download this single HTML file (quiz built in, no editor) and put it on any web host, or send the file itself.</p><button class="pri" data-a="exportpage">Download read-only page</button></section>
+ <section class="q"><h3 class="serif">Backup</h3><p class="sm mut">Save your quiz, images included, as a file you can keep or load into any copy of this page.</p><div class="row"><button data-a="export">Download backup (.json)</button><label class="btn">Load backup<input type="file" accept="application/json,.json" data-f="import" aria-label="Load a backup file"></label></div>${S.impMsg?`<p class="sm">${esc(S.impMsg)}</p>`:''}</section>
+ <button class="lnk" data-a="reset">Reset to sample quiz</button>`;return h}
+function wgrid(w,i,j){return S.quiz.specs.map(s=>`<div><label>${esc(s.name)}<input type="number" step="1" data-f="w" data-q="${i}" data-o="${j}" data-s="${s.id}" value="${w[s.id]||0}"></label></div>`).join('')}
+function intro(){const q=S.quiz,im=safeImg(q.cover),n=q.qs.length;return`${im?`<img class="qimg cover" src="${im}" alt="${esc(q.coverAlt)}">`:''}${q.ui.head?`<h2>${esc(q.ui.head)}</h2>`:''}<p class="mut" style="white-space:pre-line">${esc(q.ui.note)}</p><div class="row"><button class="pri" data-a="begin" ${n?'':'disabled'}>${esc(q.ui.start||'Start')}</button>${S.shared?'':'<button data-a="tab" data-v="build">Back to builder</button>'}</div>`}
+function take(){const q=S.quiz;if(!q.qs.length)return`<h2>No questions yet</h2><p>Add a question in the builder first.</p>`;
+ if(S.i>=q.qs.length)return result();const x=q.qs[S.i],a=S.ans[x.id];
+ let h=`${safeImg(x.img)?`<img class="qimg" src="${safeImg(x.img)}" alt="${esc(x.alt)}">`:''}<h2>${esc(x.text)}</h2>`;
+ if(x.type==='mc')h+=x.opts.map((o,j)=>`<button class="opt ${a===j?'sel':''}" data-a="pick" data-j="${j}"><span class="dot"></span><span>${esc(o.label)}</span></button>`).join('');
+ else if(x.type==='slider'){const v=a??5;h+=`<div class="big" id="sv">${v}</div><input type="range" min="0" max="10" step="5" value="${v}" id="sl" list="ticks" aria-label="Choose 0, 5 or 10"><datalist id="ticks"><option value="0"><option value="5"><option value="10"></datalist><div class="sm mut" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><span>0<br>${esc(x.lo)}</span><span style="text-align:center">5<br>${esc(x.mid)}</span><span style="text-align:right">10<br>${esc(x.hi)}</span></div>`}
+ else{const ord=a||x.opts.map((_,k)=>k);h+=`<p class="sm mut">Drag to reorder, or use the arrows. Top is most important.</p><div id="rl">`+ord.map((k,r)=>`<div class="rk" draggable="true" data-k="${k}" data-r="${r}"><b>${r+1}</b><span class="grow">${esc(x.opts[k].label)}</span><button class="mv" data-a="rup" data-r="${r}" ${r?'':'disabled'} aria-label="Move up">↑</button><button class="mv" data-a="rdn" data-r="${r}" ${r<ord.length-1?'':'disabled'} aria-label="Move down">↓</button></div>`).join('')+`</div>`}
+ const ready=x.type==='mc'?a!=null:true;
+ h+=`<div class="row" style="margin-top:22px"><button data-a="prev" ${S.i?'':'disabled'}>Previous</button><button class="pri" data-a="next" ${ready?'':'disabled'}>${S.i===q.qs.length-1?'See results':'Next'}</button></div>`;return h}
+function result(){const r=scoring();let h=`<h2>Your best match</h2><div class="big">${esc(r[0]?.name||'–')}</div><p class="mut">${Math.round(r[0]?.pct||0)}% fit</p><section class="q">`;
+ r.forEach((s,i)=>h+=`<div class="row" style="justify-content:space-between"><span>${esc(s.name)}</span><span class="mut">${Math.round(s.pct)}%</span></div><div class="bar ${i?'':'top'}"><i style="width:${s.pct}%"></i></div>`);
+ h+=`</section><div class="row"><button data-a="prev">Previous</button><button data-a="retake">Retake</button>${S.shared?'':'<button class="pri" data-a="tab" data-v="build">Back to builder</button>'}</div><p class="note">An informal interest guide, not career or medical advice.</p>`;return h}
+function render(){side();$('#main').innerHTML=S.view==='bad'?bad():S.view==='build'?build():S.view==='intro'?intro():take()}
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=+b.dataset.i,j=+b.dataset.j,Q=S.quiz,x=Q.qs[S.i];
+ const mv=(arr,f,t)=>{if(t<0||t>=arr.length)return;arr.splice(t,0,arr.splice(f,1)[0])};
+ if(a==='tab'){S.view=b.dataset.v}
+ else if(a==='start'){S.view='intro';S.i=0;S.ans={}}
+ else if(a==='introprev'){S.view='intro'}
+ else if(a==='begin'){S.view='take';S.i=0;S.ans={}}
+ else if(a==='rmimg'){if(b.dataset.t==='cover'){Q.cover='';Q.coverAlt=''}else{Q.qs[+b.dataset.t].img='';Q.qs[+b.dataset.t].alt=''}S.link='';save()}
+ else if(a==='retake'){S.i=0;S.ans={};S.view='intro'}
+ else if(a==='pick'){S.ans[x.id]=j}
+ else if(a==='next'){if(x.type==='slider'&&S.ans[x.id]==null)S.ans[x.id]=5;if(x.type==='rank'&&!S.ans[x.id])S.ans[x.id]=x.opts.map((_,k)=>k);S.i++}
+ else if(a==='prev'){S.i=Math.max(0,S.i-1)}
+ else if(a==='rup'||a==='rdn'){const o=S.ans[x.id]||x.opts.map((_,k)=>k);mv(o,+b.dataset.r,+b.dataset.r+(a==='rup'?-1:1));S.ans[x.id]=o}
+ else if(a==='addspec'){const v=$('#ns').value.trim();if(v){Q.specs.push({id:'s'+uid(),name:v});save()}}
+ else if(a==='rmspec'){const id=Q.specs[i].id;Q.specs.splice(i,1);Q.qs.forEach(q=>{delete(q.w||{})[id];(q.opts||[]).forEach(o=>delete o.w[id]);(q.pts||[]).forEach(o=>delete o.w[id])});save()}
+ else if(a==='addq'){Q.qs.push({id:'q'+uid(),type:'mc',text:'New question',opts:[{id:uid(),label:'Option',w:{}},{id:uid(),label:'Option',w:{}}],w:{},pts:[{w:{}},{w:{}},{w:{}}],lo:'Low',mid:'',hi:'High'});save()}
+ else if(a==='rmq'){Q.qs.splice(i,1);save()}
+ else if(a==='qup'){mv(Q.qs,i,i-1);save()}else if(a==='qdn'){mv(Q.qs,i,i+1);save()}
+ else if(a==='addopt'){Q.qs[i].opts.push({id:uid(),label:'Option',w:{}});save()}
+ else if(a==='rmopt'){Q.qs[i].opts.splice(j,1);save()}
+ else if(a==='exportpage'){exportPage()}
+ else if(a==='export'){const u=URL.createObjectURL(new Blob([JSON.stringify(Q)],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='quiz-backup.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+ else if(a==='reset'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Click again to erase your quiz';return}S.quiz=seed();S.link='';save()}
+ else if(a==='share'){try{S.link=await makeLink();S.err='';try{await navigator.clipboard.writeText(S.link);S.copied=true}catch(_){S.copied=false}}catch(e){S.err='Could not create the link ('+(e&&e.message||'unknown error')+').'}}
+ render()});
+document.addEventListener('input',e=>{const t=e.target,f=t.dataset.f,Q=S.quiz;
+ if(t.id==='sl'){S.ans[Q.qs[S.i].id]=+t.value;$('#sv').textContent=t.value;return}
+ if(!f||f==='file'||f==='import')return;if(f==='ui'){Q.ui[t.dataset.k]=t.value;S.link='';save();return}if(f==='alt'){if(t.dataset.q==='cover')Q.coverAlt=t.value;else Q.qs[+t.dataset.q].alt=t.value;S.link='';save();return}const q=Q.qs[+t.dataset.q];
+ if(f==='title'||f==='intro'){Q[f]=t.value;if(f==='title')document.title=t.value}
+ else if(f==='qtext')q.text=t.value;else if(f==='lo'||f==='mid'||f==='hi')q[f]=t.value;
+ else if(f==='olabel')q.opts[+t.dataset.o].label=t.value;
+ else if(f==='w'){const o=+t.dataset.o;(q.type==='slider'?q.pts:q.opts)[o].w[t.dataset.s]=parseFloat(t.value)||0}
+ else if(f==='type'){q.type=t.value;q.opts=q.opts||[];if(t.value!=='slider'&&q.opts.length<2)q.opts.push({id:uid(),label:'Option',w:{}});q.w=q.w||{};q.pts=q.pts||[{w:{}},{w:{}},{w:{}}];render()}
+ S.link='';save()});
+document.addEventListener('change',async e=>{const t=e.target;if(t.dataset.f==='type')render();
+ if(t.dataset.f==='import'&&t.files[0]){try{S.quiz=norm(JSON.parse(await t.files[0].text()));S.link='';S.impMsg='Backup loaded. It replaced the quiz on this page.';save()}catch(_){S.impMsg='That file isn’t a valid quiz backup, so nothing was changed.'}render()}
+ if(t.dataset.f==='file'&&t.files[0]){const k=t.dataset.t,f=t.files[0];
+  if(!/^image\//.test(f.type)){S.imgErr={t:k,m:'That file isn’t an image. Choose a JPG, PNG, WebP or GIF.'};return render()}
+  try{const d=await fit(f);if(k==='cover')S.quiz.cover=d;else S.quiz.qs[+k].img=d;S.imgErr=null;S.link='';save()}
+  catch(_){S.imgErr={t:k,m:'This image couldn’t be read. Try a different file.'}}render()}});
+/* drag & drop ranking */
+let dragR=null;
+document.addEventListener('dragstart',e=>{const r=e.target.closest('.rk');if(!r)return;dragR=+r.dataset.r;r.classList.add('drag');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','x')});
+document.addEventListener('dragover',e=>{const r=e.target.closest('.rk');if(r&&dragR!=null){e.preventDefault();document.querySelectorAll('.rk.over').forEach(n=>n.classList.remove('over'));r.classList.add('over')}});
+document.addEventListener('dragend',()=>{dragR=null;document.querySelectorAll('.rk').forEach(n=>n.classList.remove('drag','over'))});
+document.addEventListener('drop',e=>{const r=e.target.closest('.rk');if(!r||dragR==null)return;e.preventDefault();const x=S.quiz.qs[S.i],o=S.ans[x.id]||x.opts.map((_,k)=>k),to=+r.dataset.r;o.splice(to,0,o.splice(dragR,1)[0]);S.ans[x.id]=o;dragR=null;render()});
+window.addEventListener('hashchange',async()=>{if(await readHash()){S.i=0;S.ans={};render()}});
+(async()=>{if(window.__RO){S.quiz=norm(window.__RO);S.shared=true;S.view='intro';document.title=S.quiz.title}else{load();await readHash()}render()})();
+</script></body></html>
